@@ -31,14 +31,24 @@ class DatabaseErrorTests(unittest.TestCase):
     def test_startup_ok_when_index_is_created(self):
         users = mock.Mock()
         conversations = mock.Mock()
+        moods = mock.Mock()
+        journal = mock.Mock()
         with (
             mock.patch.object(database, "users_collection", users),
             mock.patch.object(database, "conversations_collection", conversations),
+            mock.patch.object(database, "mood_entries_collection", moods),
+            mock.patch.object(database, "journal_entries_collection", journal),
         ):
             database.ensure_indexes()
         users.create_index.assert_called_once()
         self.assertTrue(users.create_index.call_args.kwargs["unique"])
         conversations.create_index.assert_called_once()
+        moods.create_index.assert_called_once_with(
+            [("user_id", 1), ("day", -1)], unique=True, name="user_mood_day",
+        )
+        journal.create_index.assert_called_once_with(
+            [("user_id", 1), ("updated_at", -1)], name="user_journal_updated",
+        )
 
 
 if __name__ == "__main__":

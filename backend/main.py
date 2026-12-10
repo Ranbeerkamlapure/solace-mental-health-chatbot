@@ -14,7 +14,11 @@ from core.rate_limit import RateLimitError, check_chat_rate_limit
 from database import describe_db_error, ensure_indexes
 from routes.auth import router as auth_router
 from routes.conversations import router as conversations_router
+from routes.journal import router as journal_router
+from routes.moods import router as moods_router
+from routes.workspace import router as workspace_router
 from services.chat_service import ChatServiceUnavailable, get_chat_reply
+from services.personalization import personalization
 
 logger = logging.getLogger("solace")
 
@@ -28,6 +32,9 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(conversations_router)
+app.include_router(moods_router)
+app.include_router(journal_router)
+app.include_router(workspace_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -59,7 +66,7 @@ class ChatRequest(BaseModel):
 
 @app.get("/")
 def home():
-    return {"message": "MindCare AI backend is running"}
+    return {"message": "Solace backend is running"}
 
 
 @app.post("/chat")
@@ -70,6 +77,6 @@ def chat(request: ChatRequest, current_user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=429, detail=exc.detail) from None
     history = [turn.model_dump() for turn in request.history]
     try:
-        return {"response": get_chat_reply(request.message, history)}
+        return {"response": get_chat_reply(request.message, history, **personalization(request.message, current_user))}
     except ChatServiceUnavailable as exc:
         raise HTTPException(status_code=503, detail=exc.detail) from None

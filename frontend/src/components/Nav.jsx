@@ -10,7 +10,7 @@ export function Logo() {
   );
 }
 
-function ThemeButton({ theme, onToggleTheme }) {
+export function ThemeButton({ theme, onToggleTheme }) {
   const next = theme === "dark" ? "light" : "dark";
   return (
     <button
@@ -43,12 +43,12 @@ function ThemeButton({ theme, onToggleTheme }) {
   );
 }
 
-function Nav({ loggedIn, page, onNavigate, theme, onToggleTheme, onSignOut }) {
+function Nav({ page, onNavigate, theme, onToggleTheme }) {
   return (
     <header className="nav">
       <button
         className="brand"
-        onClick={() => onNavigate(loggedIn ? "chat" : "home")}
+        onClick={() => onNavigate("home")}
         aria-label="Solace home"
       >
         <Logo />
@@ -56,42 +56,18 @@ function Nav({ loggedIn, page, onNavigate, theme, onToggleTheme, onSignOut }) {
       </button>
 
       <nav className="nav-links" aria-label="Main">
-        {loggedIn ? (
-          <>
-            <button
-              className="nav-link"
-              aria-current={page === "chat" ? "page" : undefined}
-              onClick={() => onNavigate("chat")}
-            >
-              Chat
-            </button>
-            <button
-              className="nav-link"
-              aria-current={page === "profile" ? "page" : undefined}
-              onClick={() => onNavigate("profile")}
-            >
-              Profile
-            </button>
-            <ThemeButton theme={theme} onToggleTheme={onToggleTheme} />
-            <button className="btn btn-outline btn-small" onClick={onSignOut}>
-              Sign out
-            </button>
-          </>
-        ) : (
-          <>
-            <ThemeButton theme={theme} onToggleTheme={onToggleTheme} />
-            <button
-              className="nav-link"
-              aria-current={page === "login" ? "page" : undefined}
-              onClick={() => onNavigate("login")}
-            >
-              Sign in
-            </button>
-            <button className="btn btn-primary btn-small" onClick={() => onNavigate("register")}>
-              Get started
-            </button>
-          </>
-        )}
+        <ThemeButton theme={theme} onToggleTheme={onToggleTheme} />
+        <button
+          className="nav-link"
+          aria-current={page === "login" ? "page" : undefined}
+          onClick={() => onNavigate("login")}
+        >
+          Sign in
+        </button>
+        <button className="btn btn-primary btn-small" onClick={() => onNavigate("register")}>
+          Get started
+        </button>
+
       </nav>
     </header>
   );

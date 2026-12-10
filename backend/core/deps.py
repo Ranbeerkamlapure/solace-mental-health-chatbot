@@ -1,7 +1,7 @@
 """FastAPI dependencies."""
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from core.security import TokenError, decode_access_token
@@ -36,3 +36,6 @@ def get_current_user(
     if user is None or not user.get("is_active", False):
         raise _unauthorized()
     return user
+
+def prevent_caching(response: Response) -> None:
+    response.headers["Cache-Control"] = "no-store"

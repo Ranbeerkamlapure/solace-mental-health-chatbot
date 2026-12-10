@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { API_URL } from "../config.js";
 
-function ProfilePage({ token, theme, onToggleTheme, onSessionExpired }) {
+export function AccountProfile({ token, onSessionExpired, onNameChange }) {
   const [profile, setProfile] = useState(null); // { username, email, created_at }
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -37,8 +37,7 @@ function ProfilePage({ token, theme, onToggleTheme, onSessionExpired }) {
     return () => {
       ignore = true;
     };
-    // Runs once per token. (onSessionExpired is not listed on purpose, so it can't re-trigger the request.)
-  }, [token]);
+  }, [token, onSessionExpired]);
 
   const trimmedName = name.trim().replace(/\s+/g, " ");
   const nameChanged = profile && trimmedName !== profile.username;
@@ -67,6 +66,7 @@ function ProfilePage({ token, theme, onToggleTheme, onSessionExpired }) {
         const data = await res.json();
         setProfile(data);
         setName(data.username);
+        onNameChange(data.username);
         setSaved("Name saved.");
       } else {
         setError("That name couldn’t be saved. Use 2 to 50 characters.");
@@ -87,11 +87,7 @@ function ProfilePage({ token, theme, onToggleTheme, onSessionExpired }) {
     : "";
 
   return (
-    <main className="page-scroll">
-      <div className="page">
-        <h1>Profile</h1>
-        <p className="lead">Your account and preferences.</p>
-
+    <>
         {error && (
           <p className="notice error" role="alert">
             {error}
@@ -134,7 +130,17 @@ function ProfilePage({ token, theme, onToggleTheme, onSessionExpired }) {
             </form>
           </section>
         )}
+    </>
+  );
+}
 
+function ProfilePage({ theme, onToggleTheme, ...account }) {
+  return (
+    <main className="page-scroll">
+      <div className="page">
+        <h1>Profile</h1>
+        <p className="lead">Your account and preferences.</p>
+        <AccountProfile {...account} />
         <section className="panel">
           <h2 className="eyebrow">Preferences</h2>
           <div className="setting-row">
@@ -156,10 +162,12 @@ function ProfilePage({ token, theme, onToggleTheme, onSessionExpired }) {
               delete a conversation from the chat sidebar.
             </li>
             <li>Your name, email and a securely hashed password are stored so you can sign in.</li>
+            <li>Mood check-ins are saved to your account. You can edit or delete them in Mood Tracker. Only the mood label is added to chat when you choose to share it.</li>
+            <li>Journal entries are saved to your account. If you request a reflection and grant permission, the selected entry’s text may be sent to Groq.</li>
             <li>A sign-in token is kept in this browser until you sign out.</li>
             <li>
               To write a reply, your message and a few earlier turns from this chat are also sent
-              to Groq (groq.com).
+              to Groq (groq.com). Matching memories may also be included if you enable AI Memory.
             </li>
           </ul>
         </section>

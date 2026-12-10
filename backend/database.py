@@ -13,6 +13,9 @@ db = client[MONGODB_DB_NAME]
 # Collections
 users_collection = db["users"]
 conversations_collection = db["conversations"]
+mood_entries_collection = db["mood_entries"]
+journal_entries_collection = db["journal_entries"]
+support_feedback_collection = db["support_feedback"]
 
 
 def describe_db_error(exc: Exception) -> str:
@@ -45,9 +48,15 @@ def ensure_indexes() -> None:
             [("user_id", ASCENDING), ("updated_at", DESCENDING)],
             name="user_updated",
         )
+        mood_entries_collection.create_index(
+            [("user_id", ASCENDING), ("day", DESCENDING)], unique=True, name="user_mood_day",
+        )
+        journal_entries_collection.create_index(
+            [("user_id", ASCENDING), ("updated_at", DESCENDING)], name="user_journal_updated",
+        )
     except PyMongoError as exc:
         raise RuntimeError(
-            "Could not create the unique index on users.email. "
+            "Could not initialize database indexes. "
             "Check that MongoDB Atlas is reachable and that no existing users share "
             f"the same email.\n{describe_db_error(exc)}"
         ) from exc

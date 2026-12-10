@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Logo } from "../components/Nav.jsx";
 import { API_URL } from "../config.js";
 
 const UNAVAILABLE = "The service is temporarily unavailable. Please try again in a moment.";
@@ -64,7 +65,7 @@ function AuthPage({ mode, notice, onNavigate, onLogin }) {
 
         if (res.ok) {
           const data = await res.json();
-          onLogin(data.access_token); // App saves the token and opens the chat
+          onLogin(data.access_token);
         } else if (res.status === 401) {
           setError("Invalid email or password.");
         } else if (res.status === 422) {
@@ -108,6 +109,7 @@ function AuthPage({ mode, notice, onNavigate, onLogin }) {
   return (
     <main className="auth-page">
       <div className="auth-inner">
+        <span className="companion-mark"><Logo /></span>
         <h1>{isLogin ? "Welcome back." : "Create your quiet space."}</h1>
         <p className="lead">
           {isLogin

@@ -1,4 +1,4 @@
-import { Logo } from "../components/Nav.jsx";
+import StillLife from "../components/StillLife.jsx";
 import Footer from "../components/Footer.jsx";
 import forestImage from "../assets/forest.svg";
 import journalImage from "../assets/journal.svg";
@@ -46,30 +46,32 @@ function HomePage({ onNavigate }) {
     <>
       <main>
         <section className="container hero">
-          <h1>
-            A quiet place to put words to <em>what you’re feeling.</em>
-          </h1>
-          <p className="hero-text">
-            Solace is a simple, supportive space to talk, reflect, and put your thoughts into words.
-          </p>
-          <div className="hero-actions">
-            <button className="btn btn-primary" onClick={() => onNavigate("register")}>
-              Begin a conversation <span aria-hidden="true">→</span>
-            </button>
-            <a className="btn btn-outline" href="#how-it-works">
-              How Solace works
-            </a>
+          <StillLife />
+          <div className="landing-copy">
+            <h1>
+              A quiet place to put words to <em>what you’re feeling.</em>
+            </h1>
+            <p className="hero-text">
+              Solace is a simple, supportive space to talk, reflect, and put your thoughts into words.
+            </p>
+            <div className="hero-actions">
+              <button className="btn btn-primary" onClick={() => onNavigate("register")}>
+                Begin a conversation <span aria-hidden="true">→</span>
+              </button>
+              <a className="btn btn-outline" href="#how-it-works">
+                How Solace works
+              </a>
+            </div>
+            <p className="hero-note">
+              Solace is not a doctor or therapist. If you’re in immediate danger, contact your local
+              emergency service or a trusted person.
+            </p>
           </div>
-          <p className="hero-note">
-            Solace is not a doctor or therapist. If you’re in immediate danger, contact your local
-            emergency service or a trusted person.
-          </p>
         </section>
 
         <section className="container features" aria-label="What makes Solace different">
-          {FEATURES.map((feature, index) => (
+          {FEATURES.map((feature) => (
             <article className="feature" key={feature.title}>
-              <span className="eyebrow">0{index + 1}</span>
               <h2>{feature.title}</h2>
               <p>{feature.text}</p>
             </article>
@@ -84,11 +86,6 @@ function HomePage({ onNavigate }) {
                 alt="An illustration of an open journal and a cup of tea by a window"
                 onError={hideImage}
               />
-              <figcaption className="quote-card on-forest">
-                <Logo />
-                <blockquote>“I felt like being listened to, without being fixed.”</blockquote>
-                <small>Sample reflection · illustrative, not a real review</small>
-              </figcaption>
             </figure>
 
             <div className="story-copy">

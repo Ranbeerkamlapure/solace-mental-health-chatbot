@@ -11,6 +11,17 @@ class MessageIn(BaseModel):
 class ChatMessage(BaseModel):
     role: Literal["user", "ai"]
     content: str
+    response_id: str | None = None
+    can_regenerate: bool = False
+    feedback: Literal["helpful", "unhelpful"] | None = None
+
+
+class ResponseAction(BaseModel):
+    response_id: str = Field(pattern=r"^[a-f0-9]{24}$")
+
+
+class ResponseFeedback(ResponseAction):
+    feedback: Literal["helpful", "unhelpful"] | None
 
 
 class ConversationPublic(BaseModel):
